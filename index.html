@@ -86,8 +86,8 @@ button#searchBtn:disabled{background:#94a3b8;cursor:not-allowed}
     <div id="section" class="meta"></div>
 
     <div class="grid">
-      <div class="box"><div class="box-title">Phép năm cũ 2025</div><div id="left2025" class="num">-</div></div>
-      <div class="box"><div class="box-title">Phép năm 2026</div><div id="left2026" class="num">-</div></div>
+      <div class="box"><div id="titlePrev" class="box-title">Phép năm cũ</div><div id="left2025" class="num">-</div></div>
+      <div class="box"><div id="titleCur" class="box-title">Phép năm nay</div><div id="left2026" class="num">-</div></div>
       <div class="box"><div class="box-title">Đã sử dụng</div><div id="paid" class="num">-</div></div>
       <div class="box remaining-box"><div class="box-title">✅ PHÉP CÒN LẠI</div><div id="remaining" class="num">-</div></div>
     </div>
@@ -156,6 +156,7 @@ async function lookup(){
     document.getElementById('paid').textContent = format3(x.paidLeave);
     document.getElementById('remaining').textContent = format3(x.remainingLeave);
 
+    setYearLabels(x.updatedAt);
     renderMonthlyLeave(x.monthlyLeave || {});
     document.getElementById('updated').textContent = 'Dữ liệu cập nhật: ' + (x.updatedAt || '-');
     result.style.display = 'block';
@@ -167,6 +168,15 @@ async function lookup(){
     button.disabled = false;
     button.textContent = 'TRA CỨU';
   }
+}
+
+// Năm dữ liệu = năm đồng bộ (macro đọc sheet theo năm lúc chạy).
+function setYearLabels(updatedAt){
+  const m = String(updatedAt || '').match(/(\d{4})$/);
+  const year = m ? Number(m[1]) : null;
+  document.getElementById('titlePrev').textContent = 'Phép năm cũ' + (year ? ' ' + (year - 1) : '');
+  document.getElementById('titleCur').textContent = 'Phép năm ' + (year || 'nay');
+  document.querySelector('.monthly-title').textContent = '📅 CHI TIẾT PHÉP ĐÃ SỬ DỤNG' + (year ? ' NĂM ' + year : '');
 }
 
 function escapeHtml(value){
@@ -221,5 +231,6 @@ document.getElementById('citizenId').addEventListener('keydown',function(e){
   if(e.key === 'Enter') lookup();
 });
 </script>
+<script src="effects.js" defer></script>
 </body>
 </html>
